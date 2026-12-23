@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年末臨時辦事處｜2026 Meadow Xmas 品牌地圖</title>
+<meta name="description" content="小蝸牛市集 2026 耶誕年末場，12/25–12/27 台中夏綠地公園。查當天出攤的品牌、攤位編號與位置。">
+<meta name="theme-color" content="#4799ff">
+<link rel="icon" href="cone.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter></svg>
+
+<div class="tape" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="hero-text">
+    <p class="who">小蝸牛市集 lolemarket®</p>
+    <h1><span>今年到底</span><span>在忙什麼？</span></h1>
+    <p class="office">年末臨時辦事處</p>
+    <dl class="facts">
+      <div><dt>日期</dt><dd><b>12.25–27</b> 五六日</dd></div>
+      <div><dt>時間</dt><dd><b>12:30–18:00</b></dd></div>
+      <div><dt>地點</dt><dd><a href="https://maps.app.goo.gl/oUz8h8fPpt7Fm7TY7" target="_blank" rel="noopener">台中夏綠地公園</a>，歌劇院正對面</dd></div>
+    </dl>
+    <p class="free">三天共 <b id="total"></b> 家品牌，免費入場</p>
+  </div>
+  <picture><source media="(max-width:860px),(max-aspect-ratio:1/1)" srcset="kv-mobile.webp"><img class="kv" src="kv-wide.webp" width="2000" height="862" alt="橫式主視覺：兩排藍色文件夾，掛著年末臨時辦事處招牌，前方有交通錐、耶誕樹與蝸牛"></picture>
+</header>
+
+<nav class="days" id="days" aria-label="選擇日期"></nav>
+
+<main class="app" id="app">
+  <section class="map" id="map" aria-label="攤位地圖">
+    <div class="stage" id="stage">
+      <img src="map.webp" width="1080" height="1350" alt="夏綠地公園攤位配置圖" draggable="false">
+      <svg id="svg" viewBox="0 0 1080 1350" width="1080" height="1350"></svg>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="tools">
+      <button type="button" id="zin" aria-label="放大">＋</button>
+      <button type="button" id="zout" aria-label="縮小">－</button>
+      <button type="button" id="zfit">全圖</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="品牌名單">
+    <div class="search">
+      <input id="q" type="search" enterkeyhint="search" placeholder="找品牌、商品或攤位編號" aria-label="搜尋品牌、商品或攤位編號" autocomplete="off">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="品類篩選"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <aside class="card" id="card" role="dialog" aria-label="品牌資料" hidden></aside>
+</main>
+
+<section class="info">
+  <h2>來之前先看</h2>
+  <div class="info-grid">
+    <article><h3>停車</h3><p>市政公園停車場（惠中一街 26 號對面，地下停車場）</p><a href="https://maps.app.goo.gl/VoAoWbWX7tZdB2vx5" target="_blank" rel="noopener">導航到停車場</a></article>
+    <article><h3>洗手間</h3><p>可以到對面的台中國家歌劇院。人多的時候，建議改去這兩處：</p><a href="https://maps.app.goo.gl/f6uFvmmybMQWHifH9" target="_blank" rel="noopener">惠來里福德祠</a><a href="https://maps.app.goo.gl/VoAoWbWX7tZdB2vx5" target="_blank" rel="noopener">市政公園停車場公廁</a></article>
+    <article><h3>付款</h3><p>沒帶錢包也 OK，行動支付很方便。各品牌接受的方式以現場為準。</p></article>
+    <article><h3>野餐</h3><p>草地上有兩處野餐區，地圖上都有標示。</p></article>
+    <article><h3>耶誕樹交換禮物</h3><p>限品牌夥伴參加。</p></article>
+  </div>
+  <details class="about"><summary>為什麼叫年末臨時辦事處</summary>
+    <p>忙著做新品、趕訂單、回訊息、拍照、出貨，忙著過好日子，也把喜歡的事情繼續做下去。忙著忙著回過神來，居然已經年底了。</p>
+    <p>這裡沒有年度績效考核，也不會有人追問你的新年計畫。有的是喜歡的品牌、好好生活的各種提案，以及適合在年末慢慢逛、慢慢發現的東西。</p>
+  </details>
+</section>
+
+<footer>
+  <img src="snail.webp" alt="" width="60" height="64">
+  <p>主辦：小蝸牛市集 lolemarket®<br><a href="https://www.instagram.com/lolemarket/" target="_blank" rel="noopener">Instagram @lolemarket</a></p>
+  <p class="fine">攤位如有異動，以現場為準。</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
