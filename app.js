@@ -78,7 +78,7 @@ const flat = (() => {
       node[n].querySelector(".todo").setAttribute("visibility", t.todo ? "visible" : "hidden"); } }
   };
 })();
-let solid = null, mode = "", loading = null;
+let solid = null, mode = "", loading = null, touched = false;
 const M = () => mode === "solid" ? solid : mode === "flat" ? flat : null;
 function useMode(m){
   mode = m; const three = m === "solid";
@@ -88,16 +88,23 @@ function useMode(m){
   drawMap();
   if (M().resize()){ if (sel) focusBooth(); else M().fitAll(true); }
 }
-/* 第一次打開地圖才載入立體引擎；裝置不支援或載太久，就用平面地圖 */
+/* 立體地圖的檔案同時下載；停在首頁時先在背景抓好 */
+let files = null;
+const warm = () => files ||= (() => {
+  const kitFile = fetch("kit.glb").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); kitFile.catch(() => {});
+  const engine = import("./map3d.js?v=4"); engine.catch(() => {});
+  return {kitFile, engine};
+})();
+/* 第一次打開地圖才啟動立體引擎；裝置不支援或載太久，就先用平面地圖 */
 function loadMap(){
   if (mode){ if (M().resize() && sel) focusBooth(); return; }
   if (loading) return;
   if (new URLSearchParams(location.search).has("flat")) return useMode("flat");
   let late = false;
   const giveUp = setTimeout(() => { late = true; if (!mode) useMode("flat"); }, 12000);
-  loading = import("./map3d.js?v=2").then(m => m.create(map, {booths:BOOTHS, areas:AREAS, onPick:pickBooth,
+  loading = warm().engine.then(m => m.create(map, {booths:BOOTHS, areas:AREAS, kitFile:files.kitFile, onPick:pickBooth,
     onLost(){ if (solid){ solid.destroy(); solid = null; } if (mode !== "flat") useMode("flat"); $("#mode").hidden = true; }}))
-    .then(s => { solid = s; clearTimeout(giveUp); if (late){ map.classList.remove("is-solid"); $("#mode").hidden = false; $("#mode").textContent = "立體"; } else useMode("solid"); })
+    .then(s => { solid = s; clearTimeout(giveUp); if (late && (touched || sel)){ map.classList.remove("is-solid"); $("#mode").hidden = false; $("#mode").textContent = "立體"; } else useMode("solid"); })
     .catch(e => { console.warn("立體地圖無法使用，改用平面地圖", e); clearTimeout(giveUp); solid = null; if (mode !== "flat") useMode("flat"); });
 }
 function pickBooth(n){
@@ -105,13 +112,13 @@ function pickBooth(n){
   if (b) return select(b.id);
   toast(DAYS.some(([d]) => at[d][n]) ? `${n} 今日空攤（12/${day}）` : `${n} 沒有品牌`);
 }
-const pts = new Map(); let moved = false, start = null, pinch = 0;
+const pts = new Map(); let moved = false, start = null, pinch = 0, twist = 0, turned = 0;
 const rel = e => { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 map.addEventListener("pointerdown", e => {
   if (e.target.closest("button") || !M()) return;
-  M().stop(); map.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
+  touched = true; M().stop(); map.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
   if (pts.size === 1){ moved = false; start = rel(e); }
-  if (pts.size === 2){ moved = true; const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  if (pts.size === 2){ moved = true; const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); turned = 0; }
 });
 map.addEventListener("pointermove", e => {
   const old = pts.get(e.pointerId); if (!old || !M()) return;
@@ -121,6 +128,9 @@ map.addEventListener("pointermove", e => {
     const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
     M().panBy((p[0] - old[0]) / 2, (p[1] - old[1]) / 2);
     if (pinch) M().zoomBy(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d;
+    const t = Math.atan2(b[1] - a[1], b[0] - a[0]); let dt = t - twist; dt -= Math.round(dt / Math.PI / 2) * Math.PI * 2; twist = t; turned += dt;
+    if (M().turnBy && Math.abs(turned) > .12) M().turnBy(dt, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); // 轉超過約 7 度才開始，避免縮放時誤轉
+  } else if (M().turnBy && e.pointerType === "mouse" && (e.buttons & 2 || e.shiftKey)){ moved = true; M().turnBy((old[0] - p[0]) * .006);
   } else if (moved){ map.classList.add("drag"); M().panBy(p[0] - old[0], p[1] - old[1]); }
 });
 const lift = e => {
@@ -133,6 +143,8 @@ map.addEventListener("pointerup", lift); map.addEventListener("pointercancel", l
 map.addEventListener("touchend", e => { if (!e.target.closest("button")) e.preventDefault(); }, {passive:false});
 map.addEventListener("wheel", e => { e.preventDefault(); if (M()) M().zoomBy(Math.exp(-e.deltaY * .0016), ...rel(e)); }, {passive:false});
 $("#zin").onclick = () => M()?.zoomBy(1.5); $("#zout").onclick = () => M()?.zoomBy(1 / 1.5); $("#zfit").onclick = () => M()?.fitAll();
+map.addEventListener("contextmenu", e => e.preventDefault());
+$("#tl").onclick = () => M()?.turnStep?.(-.26); $("#tr").onclick = () => M()?.turnStep?.(.26);
 $("#mode").onclick = () => useMode(mode === "solid" ? "flat" : "solid");
 
 /* ---------- 篩選 ---------- */
@@ -269,3 +281,7 @@ let lastW = innerWidth;
 addEventListener("resize", () => { const wide = innerWidth !== lastW; lastW = innerWidth; if (view !== "map" || !M()) return; M().resize(); drawMap(); if (wide) sel ? focusBooth() : M().fitAll(true); });
 addEventListener("hashchange", route); addEventListener("popstate", route);
 draw(); route();
+/* 首頁畫面先出來，再抓立體地圖；開省流量模式就不預抓 */
+if (!navigator.connection?.saveData && !new URLSearchParams(location.search).has("flat")){
+  if (document.readyState === "complete") setTimeout(warm, 300); else addEventListener("load", () => setTimeout(warm, 300));
+}

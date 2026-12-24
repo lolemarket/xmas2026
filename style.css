@@ -247,3 +247,12 @@ body:not([data-view=home]) .hero,body:not([data-view=home]) .tape{display:none}
 }
 ::view-transition-group(sheet){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.file{transition:none}}
+/* 旋轉按鈕，只在立體地圖出現 */
+.turn{position:absolute;right:12px;bottom:12px;display:none;gap:8px}
+.is-solid .turn{display:flex}
+.turn button{width:46px;height:46px;border:2px solid var(--blue);border-radius:12px;background:#fff;color:var(--blue-d);padding:0;display:grid;place-items:center}
+.turn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.is-solid .hint{max-width:calc(100% - 136px)}
+@media (max-width:860px),(max-aspect-ratio:1/1){.has-card .turn{display:none}}
+/* 手機立體地圖：按鈕橫排在上方，不擋右側路名 */
+@media (max-width:860px) and (orientation:portrait){.is-solid .tools{grid-auto-flow:column}}
