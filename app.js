@@ -92,7 +92,7 @@ function useMode(m){
 let files = null;
 const warm = () => files ||= (() => {
   const kitFile = fetch("kit.glb").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); kitFile.catch(() => {});
-  const engine = import("./map3d.js?v=4"); engine.catch(() => {});
+  const engine = import("./map3d.js?v=5"); engine.catch(() => {});
   return {kitFile, engine};
 })();
 /* 第一次打開地圖才啟動立體引擎；裝置不支援或載太久，就先用平面地圖 */
