@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s);
 const DAYS = [["25", "五"], ["26", "六"], ["27", "日"]];
 const W = 1080, H = 1350, R = 19.9;
 /* 各區在地圖上的範圍：手機點一下會先放大到這一區 */
-const AREAS = [[185,160,340,720],[740,160,900,720],[376,245,704,720],[160,875,372,1165],[765,900,855,1115],[392,875,690,1140]];
+const AREAS = [[185,160,340,720],[740,160,900,720],[376,245,720,720],[160,875,372,1165],[765,900,855,1115],[392,875,690,1140]];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "";
 const linkName = u => /instagram\.com/.test(u) ? "Instagram" : /facebook\.com/.test(u) ? "Facebook" : "品牌連結";
@@ -92,7 +92,7 @@ function useMode(m){
 let files = null;
 const warm = () => files ||= (() => {
   const kitFile = fetch("kit.glb").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }); kitFile.catch(() => {});
-  const engine = import("./map3d.js?v=5"); engine.catch(() => {});
+  const engine = import("./map3d.js?v=6"); engine.catch(() => {});
   return {kitFile, engine};
 })();
 /* 第一次打開地圖才啟動立體引擎；裝置不支援或載太久，就先用平面地圖 */
